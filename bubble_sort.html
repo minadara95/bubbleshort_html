@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bubble Sort — Interactive Explainer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #1a1a18;
+      padding: 2rem;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a18; color: #f0ede6; }
+      .info-card { background: #232320; border-color: rgba(255,255,255,0.12); }
+      .metric { background: #232320; }
+      .bs-status { background: #232320; }
+      .bar-val, .bar-idx { color: #a0a09a; }
+      .leg { color: #a0a09a; }
+      .pass-pill { border-color: rgba(255,255,255,0.15); color: #a0a09a; }
+      .pass-pill.done { background: #04342C; color: #9FE1CB; border-color: #1D9E75; }
+      .pass-pill.active { background: #412402; color: #FAC775; border-color: #EF9F27; }
+      .metric-label { color: #a0a09a; }
+      .complexity-table th { color: #a0a09a; }
+      .complexity-table td { border-color: rgba(255,255,255,0.1); }
+      .complexity-table th { border-color: rgba(255,255,255,0.1); }
+      button { background: transparent; color: #f0ede6; border-color: rgba(255,255,255,0.25); }
+      button:hover { background: #2c2c2a; }
+      .bs-sub { color: #a0a09a; }
+      .info-card h3 { color: #f0ede6; }
+      .info-card p { color: #a0a09a; }
+    }
+
+    .bs-wrap { padding: 1.5rem 0; }
+    .bs-title { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+    .bs-sub { font-size: 14px; color: #5f5e5a; margin: 0 0 1.5rem; }
+
+    .bs-bar-area {
+      display: flex; align-items: flex-end; gap: 6px;
+      height: 180px; padding: 0 0 8px; margin-bottom: 8px;
+    }
+    .bar {
+      flex: 1; border-radius: 4px 4px 0 0;
+      transition: height 0.25s, background 0.25s;
+      min-width: 18px; position: relative;
+    }
+    .bar-val {
+      position: absolute; top: -20px; left: 50%;
+      transform: translateX(-50%); font-size: 12px; color: #888780;
+    }
+    .bar-idx {
+      position: absolute; bottom: -20px; left: 50%;
+      transform: translateX(-50%); font-size: 11px; color: #b4b2a9;
+    }
+    .bar.default   { background: #3266ad; }
+    .bar.comparing { background: #EF9F27; }
+    .bar.swapping  { background: #E24B4A; }
+    .bar.sorted    { background: #1D9E75; }
+
+    .bs-legend { display: flex; gap: 16px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5f5e5a; }
+    .leg-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+    .bs-status {
+      font-size: 14px; color: #5f5e5a; min-height: 22px;
+      margin-bottom: 1rem; padding: 8px 12px;
+      background: #f1efe8; border-radius: 8px;
+    }
+
+    .bs-controls {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 1.5rem; align-items: center;
+    }
+    button {
+      font-size: 13px; padding: 6px 14px;
+      border: 0.5px solid rgba(0,0,0,0.25); border-radius: 8px;
+      background: transparent; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    button:hover { background: #f1efe8; }
+    button:active { transform: scale(0.98); }
+
+    .bs-metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 10px; margin-bottom: 1.5rem;
+    }
+    .metric { background: #f1efe8; border-radius: 8px; padding: 10px 12px; }
+    .metric-label { font-size: 11px; color: #5f5e5a; margin-bottom: 4px; }
+    .metric-val { font-size: 20px; font-weight: 500; }
+
+    .bs-info {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 1.5rem;
+    }
+    .info-card {
+      background: #ffffff; border: 0.5px solid rgba(0,0,0,0.15);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .info-card h3 { font-size: 13px; font-weight: 500; margin: 0 0 8px; }
+    .info-card p { font-size: 13px; color: #5f5e5a; margin: 0 0 6px; line-height: 1.6; }
+    .info-card p:last-child { margin: 0; }
+
+    .complexity-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .complexity-table td,
+    .complexity-table th {
+      padding: 5px 8px; text-align: left;
+      border-bottom: 0.5px solid rgba(0,0,0,0.12);
+    }
+    .complexity-table th { color: #5f5e5a; font-weight: 500; }
+
+    .speed-wrap {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: #5f5e5a; margin-left: auto;
+    }
+    .speed-wrap input[type=range] { width: 80px; }
+
+    .pass-indicator {
+      font-size: 12px; color: #5f5e5a;
+      margin-bottom: 1rem; display: flex; gap: 4px; flex-wrap: wrap;
+    }
+    .pass-pill {
+      padding: 2px 8px; border-radius: 99px;
+      border: 0.5px solid rgba(0,0,0,0.15); font-size: 11px;
+    }
+    .pass-pill.done   { background: #E1F5EE; color: #0F6E56; border-color: #5DCAA5; }
+    .pass-pill.active { background: #FAEEDA; color: #854F0B; border-color: #EF9F27; }
+  </style>
+</head>
+<body>
+<div class="bs-wrap">
+  <p class="bs-title">Bubble sort</p>
+  <p class="bs-sub">A comparison-based algorithm that repeatedly swaps adjacent elements that are out of order.</p>
+
+  <div class="bs-controls">
+    <button onclick="resetSort()"><i class="ti ti-refresh" aria-hidden="true"></i> New array</button>
+    <button onclick="stepSort()" id="btn-step"><i class="ti ti-arrow-right" aria-hidden="true"></i> Step</button>
+    <button onclick="toggleAuto()" id="btn-auto"><i class="ti ti-player-play" aria-hidden="true"></i> Auto</button>
+    <button onclick="completeSort()"><i class="ti ti-check" aria-hidden="true"></i> Finish</button>
+    <div class="speed-wrap">
+      <span>Speed</span>
+      <input type="range" min="1" max="5" step="1" value="3" id="speed-slider" oninput="updateSpeed(this.value)">
+      <span id="speed-label">3×</span>
+    </div>
+  </div>
+
+  <div class="bs-bar-area" id="bar-area" aria-label="Array visualization"></div>
+  <div style="height:24px; margin-bottom:4px;"></div>
+
+  <div class="pass-indicator" id="pass-indicator"></div>
+
+  <div class="bs-status" id="status">Press <strong>Step</strong> to start, or <strong>Auto</strong> to watch the sort.</div>
+
+  <div class="bs-metrics">
+    <div class="metric"><div class="metric-label">Comparisons</div><div class="metric-val" id="m-comp">0</div></div>
+    <div class="metric"><div class="metric-label">Swaps</div><div class="metric-val" id="m-swap">0</div></div>
+    <div class="metric"><div class="metric-label">Passes</div><div class="metric-val" id="m-pass">0</div></div>
+    <div class="metric"><div class="metric-label">Array size</div><div class="metric-val" id="m-size">8</div></div>
+  </div>
+
+  <div class="bs-info">
+    <div class="info-card">
+      <h3>How it works</h3>
+      <p>Each <strong>pass</strong> walks left-to-right, comparing each pair of adjacent elements. If the left is greater, they swap.</p>
+      <p>After each full pass, the largest unsorted element "bubbles up" to its final position at the right end.</p>
+      <p>The algorithm repeats until a full pass produces zero swaps — the array is sorted.</p>
+    </div>
+    <div class="info-card">
+      <h3>Complexity</h3>
+      <table class="complexity-table">
+        <tr><th>Case</th><th>Time</th><th>Space</th></tr>
+        <tr><td>Best</td><td>O(n)</td><td>O(1)</td></tr>
+        <tr><td>Average</td><td>O(n²)</td><td>O(1)</td></tr>
+        <tr><td>Worst</td><td>O(n²)</td><td>O(1)</td></tr>
+      </table>
+      <p style="margin-top:10px;">Best case occurs when the array is already sorted (zero swaps detected on first pass). Worst case is a reverse-sorted array.</p>
+    </div>
+  </div>
+
+  <div class="bs-legend">
+    <div class="leg"><div class="leg-dot" style="background:#3266ad;"></div>Unsorted</div>
+    <div class="leg"><div class="leg-dot" style="background:#EF9F27;"></div>Comparing</div>
+    <div class="leg"><div class="leg-dot" style="background:#E24B4A;"></div>Swapping</div>
+    <div class="leg"><div class="leg-dot" style="background:#1D9E75;"></div>Sorted</div>
+  </div>
+</div>
+
+<script>
+let arr = [], n = 8;
+let i = 0, j = 0;
+let pass = 0;
+let comps = 0, swaps = 0;
+let sortedCount = 0;
+let done = false;
+let autoTimer = null;
+let phase = 'idle';
+let speedMs = 400;
+const speeds = { 1: 900, 2: 600, 3: 400, 4: 200, 5: 80 };
+
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+function initArr() {
+  n = rand(7, 10);
+  arr = Array.from({length: n}, () => rand(5, 95));
+  i = 0; j = 0; pass = 0; comps = 0; swaps = 0; sortedCount = 0; done = false; phase = 'idle';
+  stopAuto();
+  updateMetrics();
+  renderBars('init');
+  setStatus('Press <strong>Step</strong> to start, or <strong>Auto</strong> to watch.');
+  renderPasses();
+  document.getElementById('m-size').textContent = n;
+}
+
+function renderPasses() {
+  const el = document.getElementById('pass-indicator');
+  const totalPasses = n - 1;
+  let html = '';
+  for (let p = 0; p < totalPasses; p++) {
+    let cls = 'pass-pill';
+    if (p < pass) cls += ' done';
+    else if (p === pass && !done) cls += ' active';
+    html += `<span class="${cls}">Pass ${p + 1}</span>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderBars(mode, ci, cj) {
+  const area = document.getElementById('bar-area');
+  const maxVal = Math.max(...arr);
+  area.innerHTML = '';
+  arr.forEach((v, idx) => {
+    const b = document.createElement('div');
+    b.className = 'bar';
+    const h = Math.round((v / maxVal) * 150) + 20;
+    b.style.height = h + 'px';
+    if (idx >= n - sortedCount) b.classList.add('sorted');
+    else if (mode === 'swap' && (idx === ci || idx === cj)) b.classList.add('swapping');
+    else if (mode === 'compare' && (idx === ci || idx === cj)) b.classList.add('comparing');
+    else b.classList.add('default');
+    b.innerHTML = `<span class="bar-val">${v}</span><span class="bar-idx">${idx}</span>`;
+    area.appendChild(b);
+  });
+}
+
+function setStatus(msg) { document.getElementById('status').innerHTML = msg; }
+
+function updateMetrics() {
+  document.getElementById('m-comp').textContent = comps;
+  document.getElementById('m-swap').textContent = swaps;
+  document.getElementById('m-pass').textContent = pass;
+}
+
+function stepSort() {
+  if (done) { setStatus('Array is fully sorted! Press <strong>New array</strong> to start over.'); return; }
+  if (phase === 'idle') phase = 'running';
+
+  if (j >= n - 1 - pass) {
+    pass++;
+    j = 0;
+    sortedCount++;
+    renderPasses();
+    if (pass >= n - 1 || sortedCount >= n) {
+      sortedCount = n;
+      done = true;
+      stopAuto();
+      renderBars('init');
+      setStatus(`Done! Sorted in ${pass} pass${pass === 1 ? '' : 'es'} — ${comps} comparisons, ${swaps} swaps.`);
+      updateMetrics();
+      return;
+    }
+  }
+
+  comps++;
+  const isSwap = arr[j] > arr[j + 1];
+  if (isSwap) {
+    swaps++;
+    [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+    renderBars('swap', j, j + 1);
+    setStatus(`Pass ${pass + 1}: comparing index ${j} and ${j + 1} — <span style="color:#E24B4A;font-weight:500">swapped</span>`);
+  } else {
+    renderBars('compare', j, j + 1);
+    setStatus(`Pass ${pass + 1}: comparing index ${j} (${arr[j]}) and ${j + 1} (${arr[j + 1]}) — no swap needed`);
+  }
+  j++;
+  updateMetrics();
+}
+
+let autoRunning = false;
+function toggleAuto() {
+  if (autoRunning) { stopAuto(); return; }
+  autoRunning = true;
+  document.getElementById('btn-auto').innerHTML = '<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+  function tick() {
+    if (done || !autoRunning) { stopAuto(); return; }
+    stepSort();
+    autoTimer = setTimeout(tick, speedMs);
+  }
+  tick();
+}
+
+function stopAuto() {
+  autoRunning = false;
+  clearTimeout(autoTimer);
+  document.getElementById('btn-auto').innerHTML = '<i class="ti ti-player-play" aria-hidden="true"></i> Auto';
+}
+
+function completeSort() {
+  stopAuto();
+  while (!done) stepSort();
+}
+
+function resetSort() { stopAuto(); initArr(); }
+
+function updateSpeed(v) {
+  speedMs = speeds[v] || 400;
+  document.getElementById('speed-label').textContent = v + '×';
+}
+
+initArr();
+</script>
+</body>
+</html>
